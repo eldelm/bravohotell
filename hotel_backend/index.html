@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bravo Hotel — İdarəetmə Sistemi</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#B8860B;--gold-light:#D4A017;
+  --navy:#1a2744;--navy-mid:#243159;--navy-light:#2e3f6f;
+  --bg:#f5f5f2;--surface:#fff;--surface2:#f9f9f7;
+  --text:#1a1a1a;--text2:#666;--border:rgba(0,0,0,0.1);
+  --success:#27500A;--success-bg:#e8fcee;
+  --danger:#A32D2D;--danger-bg:#FCEBEB;
+  --info:#0C447C;--info-bg:#E6F1FB;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* HEADER */
+.header{background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:50}
+.logo{color:#fff;font-size:17px;font-weight:500;display:flex;align-items:center;gap:10px}
+.logo i{color:var(--gold-light);font-size:22px}
+.nav{display:flex;gap:2px}
+.nav-btn{background:transparent;border:none;color:rgba(255,255,255,0.65);padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;transition:all 0.2s;font-family:inherit}
+.nav-btn:hover{color:#fff;background:rgba(255,255,255,0.08)}
+.nav-btn.active{color:var(--gold-light);background:rgba(184,134,11,0.15)}
+
+/* CONTENT */
+.content{max-width:1100px;margin:0 auto;padding:1.5rem 2rem}
+.page{display:none}.page.active{display:block}
+.page-title{font-size:20px;font-weight:600;margin-bottom:1.5rem;display:flex;align-items:center;gap:8px}
+.page-title i{color:var(--gold)}
+
+/* CARDS */
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:12px;padding:1.25rem}
+
+/* ROOM GRID */
+.rooms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.room-card{background:var(--surface);border:0.5px solid var(--border);border-radius:12px;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s}
+.room-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+.room-img{height:130px;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative}
+.room-img.standard{background:linear-gradient(135deg,#e8f4fd,#b8d8f0)}
+.room-img.deluxe{background:linear-gradient(135deg,#fdf3e3,#f5d9a0)}
+.room-img.suite{background:linear-gradient(135deg,#f0e8fc,#d4b8f0)}
+.room-img.family{background:linear-gradient(135deg,#e8fcee,#a8e8b8)}
+.status-badge{position:absolute;top:10px;right:10px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-available{background:var(--success-bg);color:var(--success)}
+.badge-occupied,.badge-reserved{background:var(--danger-bg);color:var(--danger)}
+.badge-maintenance{background:#FDF6E3;color:#854F0B}
+.room-body{padding:1rem}
+.room-name{font-size:15px;font-weight:600;margin-bottom:3px}
+.room-sub{font-size:12px;color:var(--text2);margin-bottom:10px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.tag{background:var(--surface2);color:var(--text2);font-size:11px;padding:2px 8px;border-radius:20px;border:0.5px solid var(--border)}
+.room-foot{display:flex;align-items:center;justify-content:space-between}
+.price{font-size:18px;font-weight:600;color:var(--gold)}
+.price span{font-size:12px;color:var(--text2);font-weight:400}
+.btn{border:none;padding:8px 18px;border-radius:7px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:500;transition:all 0.2s}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy-light)}
+.btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:var(--gold-light)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn:disabled{background:#e0e0e0;color:#999;cursor:not-allowed}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:12px;color:var(--text2);font-weight:500}
+.form-control{padding:8px 12px;border:0.5px solid rgba(0,0,0,0.2);border-radius:7px;font-size:14px;background:var(--surface);color:var(--text);font-family:inherit;transition:border 0.2s}
+.form-control:focus{outline:none;border-color:var(--gold)}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+/* AVAILABILITY RESULTS */
+.avail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-top:1rem}
+.avail-item{background:var(--surface);border:0.5px solid var(--border);border-radius:10px;padding:1rem;border-left:3px solid transparent}
+.avail-item.free{border-left-color:var(--success)}
+.avail-item.taken{border-left-color:var(--danger)}
+.avail-name{font-size:14px;font-weight:600;margin-bottom:3px}
+.avail-meta{font-size:12px;color:var(--text2);margin-bottom:8px}
+.avail-price{font-size:20px;font-weight:600;color:var(--gold)}
+.avail-room{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* PRICE SUMMARY */
+.price-box{background:var(--surface2);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--text2);margin:12px 0}
+.price-box b{color:var(--gold)}
+
+/* TABLE */
+.table-wrap{background:var(--surface);border:0.5px solid var(--border);border-radius:12px;overflow:hidden}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:10px 14px;text-align:left;font-size:12px;font-weight:600;color:var(--text2);background:var(--surface2);border-bottom:0.5px solid var(--border)}
+.tbl td{padding:11px 14px;font-size:13px;border-bottom:0.5px solid var(--border)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--surface2)}
+.pill{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.pill-confirmed{background:#E6F1FB;color:var(--info)}
+.pill-checked_in{background:var(--success-bg);color:var(--success)}
+.pill-checked_out{background:#F1EFE8;color:#5F5E5A}
+.pill-pending{background:#FAEEDA;color:#854F0B}
+.pill-cancelled{background:var(--danger-bg);color:var(--danger)}
+
+/* STATUS TABS */
+.tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.tab{padding:6px 16px;border-radius:20px;border:0.5px solid var(--border);background:var(--surface);color:var(--text2);font-size:13px;cursor:pointer;font-family:inherit;transition:all 0.2s}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+.stat{background:var(--surface);border:0.5px solid var(--border);border-radius:10px;padding:1rem}
+.stat-icon{font-size:20px;color:var(--gold);margin-bottom:6px}
+.stat-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+.stat-val{font-size:24px;font-weight:600}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:3px}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+
+/* BAR CHART */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px}
+.bar-label{min-width:65px;color:var(--text2);text-align:right}
+.bar-track{flex:1;background:var(--surface2);border-radius:20px;height:22px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;display:flex;align-items:center;padding-left:10px;font-size:11px;font-weight:600;color:#fff;min-width:30px}
+
+/* CONFIRM MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:var(--surface);border-radius:14px;padding:2rem;max-width:400px;width:90%;text-align:center}
+.modal-icon{font-size:52px;color:var(--success);margin-bottom:12px}
+.modal-title{font-size:18px;font-weight:600;margin-bottom:6px}
+.modal-code{font-size:28px;font-weight:700;color:var(--gold);letter-spacing:3px;margin:10px 0}
+.modal-detail{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:1.5rem}
+
+/* LOADING / ERROR */
+.loader{text-align:center;padding:2rem;color:var(--text2);font-size:14px}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:1rem}
+.alert-error{background:var(--danger-bg);color:var(--danger)}
+.alert-success{background:var(--success-bg);color:var(--success)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo"><i class="ti ti-building"></i>Bravo Hotel</div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showPage('rooms',this)"><i class="ti ti-bed"></i> Otaq Növləri</button>
+    <button class="nav-btn" onclick="showPage('avail',this)"><i class="ti ti-calendar-search"></i> Mövcudluq</button>
+    <button class="nav-btn" onclick="showPage('reserve',this)"><i class="ti ti-clipboard-plus"></i> Rezervasiya</button>
+    <button class="nav-btn" onclick="showPage('status',this)"><i class="ti ti-door-enter"></i> Giriş/Çıxış</button>
+    <button class="nav-btn" onclick="showPage('dashboard',this)"><i class="ti ti-chart-bar"></i> Hesabatlar</button>
+  </nav>
+</div>
+
+<div class="content">
+
+<!-- OTAQ NÖVLƏRİ -->
+<div class="page active" id="page-rooms">
+  <div class="page-title"><i class="ti ti-bed"></i> Otaq Növləri</div>
+  <div id="rooms-list"><div class="loader"><i class="ti ti-loader-2"></i> Yüklənir...</div></div>
+</div>
+
+<!-- MÖVCUDLUQ -->
+<div class="page" id="page-avail">
+  <div class="page-title"><i class="ti ti-calendar-search"></i> Mövcudluq Yoxlama</div>
+  <div class="card" style="margin-bottom:1rem">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Giriş tarixi</label>
+        <input type="date" class="form-control" id="av-in">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Çıxış tarixi</label>
+        <input type="date" class="form-control" id="av-out">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Qonaq sayı</label>
+        <input type="number" class="form-control" id="av-guests" value="2" min="1" max="10">
+      </div>
+      <button class="btn btn-gold" onclick="checkAvail()"><i class="ti ti-search"></i> Yoxla</button>
+    </div>
+  </div>
+  <div id="avail-result"></div>
+</div>
+
+<!-- RESERVASİYA -->
+<div class="page" id="page-reserve">
+  <div class="page-title"><i class="ti ti-clipboard-plus"></i> Yeni Rezervasiya</div>
+  <div class="card" style="max-width:680px">
+    <div id="reserve-alert"></div>
+    <div class="form-grid-2" style="margin-bottom:14px">
+      <div class="form-group">
+        <label class="form-label">Ad Soyad *</label>
+        <input type="text" class="form-control" id="r-name" placeholder="Əli Hüseynov">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Telefon *</label>
+        <input type="text" class="form-control" id="r-phone" placeholder="+994 50 000 00 00">
+      </div>
+    </div>
+    <div class="form-grid-2" style="margin-bottom:14px">
+      <div class="form-group">
+        <label class="form-label">E-poçt *</label>
+        <input type="email" class="form-control" id="r-email" placeholder="ali@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Şəxsiyyət vəsiqəsi</label>
+        <input type="text" class="form-control" id="r-idnum" placeholder="AA1234567">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label class="form-label">Otaq *</label>
+      <select class="form-control" id="r-room"><option value="">— Seçin —</option></select>
+    </div>
+    <div class="form-grid-3" style="margin-bottom:14px">
+      <div class="form-group">
+        <label class="form-label">Giriş tarixi *</label>
+        <input type="date" class="form-control" id="r-in">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Çıxış tarixi *</label>
+        <input type="date" class="form-control" id="r-out">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Qonaq sayı</label>
+        <input type="number" class="form-control" id="r-guests" value="2" min="1" max="10">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label class="form-label">Xüsusi qeydlər</label>
+      <input type="text" class="form-control" id="r-notes" placeholder="Erkən giriş, əlavə yastıq və s.">
+    </div>
+    <div class="price-box" id="r-price-box">Tarix və otaq seçin — qiymət hesablanacaq</div>
+    <button class="btn btn-primary" style="width:100%;padding:11px" onclick="submitReserve()">
+      <i class="ti ti-check"></i> Rezervasiyanı Təsdiqlə
+    </button>
+  </div>
+</div>
+
+<!-- GİRİŞ / ÇIXIŞ -->
+<div class="page" id="page-status">
+  <div class="page-title"><i class="ti ti-door-enter"></i> Giriş / Çıxış Statusları</div>
+  <div class="tabs">
+    <button class="tab active" onclick="loadGuests('',this)">Hamısı</button>
+    <button class="tab" onclick="loadGuests('confirmed',this)">Giriş gözləyir</button>
+    <button class="tab" onclick="loadGuests('checked_in',this)">Qalır</button>
+    <button class="tab" onclick="loadGuests('checked_out',this)">Çıxış etdi</button>
+  </div>
+  <div id="guests-list"><div class="loader">Yüklənir...</div></div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div class="page-title"><i class="ti ti-chart-bar"></i> Menecer Hesabatları</div>
+  <div id="dashboard-content"><div class="loader">Yüklənir...</div></div>
+</div>
+
+</div><!-- /content -->
+
+<!-- CONFIRM MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-icon"><i class="ti ti-circle-check"></i></div>
+    <div class="modal-title">Rezervasiya Təsdiqləndi!</div>
+    <div class="modal-code" id="modal-code"></div>
+    <div class="modal-detail" id="modal-detail"></div>
+    <button class="btn btn-primary" onclick="document.getElementById('modal').classList.remove('show')">Bağla</button>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost/hotel_backend/api';
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+async function apiFetch(url, opts={}) {
+  const r = await fetch(url, {headers:{'Content-Type':'application/json'},...opts});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || 'Xəta baş verdi');
+  return data;
+}
+
+function safeArray(data) {
+  return Array.isArray(data) ? data : [];
+}
+
+function today(plus=0){
+  const d=new Date(); d.setDate(d.getDate()+plus);
+  return d.toISOString().slice(0,10);
+}
+
+function fmt(d){return d?d.split('-').reverse().join('.'):'—'}
+
+function statusPill(s){
+  const map={
+    confirmed:'Giriş gözləyir',
+    checked_in:'Qalır',
+    checked_out:'Çıxış etdi',
+    pending:'Gözləmədə',
+    cancelled:'Ləğv edildi'
+  };
+  return `<span class="pill pill-${s}">${map[s]||s}</span>`;
+}
+
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='rooms') loadRooms();
+  if(id==='status') loadGuests('');
+  if(id==='dashboard') loadDashboard();
+  if(id==='reserve') loadRoomSelect();
+}
+
+// ── OTAQ NÖVLƏRİ ─────────────────────────────────────────────────────────────
+const imgClass = {Standard:'standard',Deluxe:'deluxe',Suite:'suite',Family:'family'};
+const imgEmoji = {Standard:'🛏️',Deluxe:'🌟',Suite:'👑',Family:'🏡'};
+
+async function loadRooms(){
+  const el = document.getElementById('rooms-list');
+  try {
+    const typesRaw = await apiFetch(`${API}/room_types.php`);
+    const types = safeArray(typesRaw);
+
+    let availTypeIds = new Set();
+    let availData = [];
+    try {
+      const availRaw = await apiFetch(`${API}/availability.php?check_in=${today()}&check_out=${today(1)}`);
+      availData = safeArray(availRaw);
+      availTypeIds = new Set(availData.map(a=>String(a.type_id)));
+    } catch(e){}
+
+    if(!types.length){ el.innerHTML='<div class="loader">Otaq növü tapılmadı.</div>'; return; }
+
+    el.innerHTML = `<div class="rooms-grid">${types.map(t=>{
+      const cls = imgClass[t.name]||'standard';
+      const em  = imgEmoji[t.name]||'🛏️';
+      const free = availTypeIds.has(String(t.id));
+      const tags = (t.amenities||'').split(',').map(a=>`<span class="tag">${a.trim()}</span>`).join('');
+      const matchPrice = availData.find(a=>String(a.type_id)===String(t.id));
+      const priceStr = matchPrice ? `${parseFloat(matchPrice.price_per_night).toFixed(0)} ₼` : '— ₼';
+      return `
+      <div class="room-card">
+        <div class="room-img ${cls.toLowerCase()}">${em}
+          <span class="status-badge ${free?'badge-available':'badge-occupied'}">${free?'Mövcud':'Dolu'}</span>
+        </div>
+        <div class="room-body">
+          <div class="room-name">${t.name} Otaq</div>
+          <div class="room-sub">Tutum: ${t.capacity} nəfər · ${t.description||''}</div>
+          <div class="tags">${tags}</div>
+          <div class="room-foot">
+            <div class="price">${priceStr} <span>/ gecə</span></div>
+            ${free?`<button class="btn btn-primary btn-sm" onclick="gotoReserveType('${t.name}',${t.id})">Rezerv et</button>`
+                  :`<button class="btn btn-sm" disabled>Dolu</button>`}
+          </div>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  } catch(e){
+    el.innerHTML = `<div class="alert alert-error">Xəta: ${e.message}</div>`;
+  }
+}
+
+// ── MÖVCUDLUQ ─────────────────────────────────────────────────────────────────
+// Set default dates
+document.getElementById('av-in').value = today();
+document.getElementById('av-out').value = today(3);
+
+async function checkAvail(){
+  const ci = document.getElementById('av-in').value;
+  const co = document.getElementById('av-out').value;
+  const el = document.getElementById('avail-result');
+  el.innerHTML = '<div class="loader">Yoxlanılır...</div>';
+  try {
+    const rawRows = await apiFetch(`${API}/availability.php?check_in=${ci}&check_out=${co}`);
+    const rows = safeArray(rawRows);
+    if(!rows.length){
+      el.innerHTML='<div class="alert alert-error">Bu tarixlər üçün mövcud otaq yoxdur.</div>';
+      return;
+    }
+    // Group by type
+    const grouped={};
+    rows.forEach(r=>{
+      if(!grouped[r.type_name]) grouped[r.type_name]={rooms:[],info:r};
+      grouped[r.type_name].rooms.push(r);
+    });
+    el.innerHTML = `<div class="avail-grid">${Object.values(grouped).map(g=>{
+      const r=g.info;
+      const nights=parseInt(r.nights)||1;
+      const total=parseFloat(r.total_price)||0;
+      return `
+      <div class="avail-item free">
+        <div class="avail-name">${r.type_name} Otaq</div>
+        <div class="avail-meta">${nights} gecə · ${g.rooms.length} otaq mövcuddur</div>
+        <div class="avail-price">${total.toFixed(0)} ₼</div>
+        <div class="avail-room">${parseFloat(r.price_per_night).toFixed(0)} ₼/gecə</div>
+        <button class="btn btn-primary btn-sm" style="margin-top:10px;width:100%"
+          onclick="gotoReserveRoom(${g.rooms[0].room_id},'${r.type_name}','${ci}','${co}')">
+          Rezerv et
+        </button>
+      </div>`;
+    }).join('')}</div>`;
+  } catch(e){
+    el.innerHTML=`<div class="alert alert-error">${e.message}</div>`;
+  }
+}
+
+// ── RESERVASİYA ───────────────────────────────────────────────────────────────
+document.getElementById('r-in').value = today();
+document.getElementById('r-out').value = today(3);
+
+let allRooms = [];
+
+async function loadRoomSelect(){
+  try {
+    const avRaw = await apiFetch(`${API}/availability.php?check_in=${document.getElementById('r-in').value}&check_out=${document.getElementById('r-out').value}`);
+    const av = safeArray(avRaw);
+    allRooms = av;
+    const sel = document.getElementById('r-room');
+    sel.innerHTML = '<option value="">— Otaq seçin —</option>' +
+      av.map(r=>`<option value="${r.room_id}">${r.room_number} — ${r.type_name} (${parseFloat(r.price_per_night).toFixed(0)} ₼/gecə)</option>`).join('');
+    calcPrice();
+  } catch(e){}
+}
+
+['r-in','r-out','r-room'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', ()=>{loadRoomSelect();});
+});
+
+function calcPrice(){
+  const ci = document.getElementById('r-in').value;
+  const co = document.getElementById('r-out').value;
+  const rid = document.getElementById('r-room').value;
+  const box = document.getElementById('r-price-box');
+  if(!ci||!co||!rid){box.innerHTML='Tarix və otaq seçin';return;}
+  const room = allRooms.find(r=>r.room_id==rid);
+  if(!room){return;}
+  const nights = Math.max(0,Math.round((new Date(co)-new Date(ci))/86400000));
+  const total = (parseFloat(room.price_per_night)*nights).toFixed(2);
+  box.innerHTML = `<b>${room.type_name}</b> · ${nights} gecə × ${parseFloat(room.price_per_night).toFixed(0)} ₼ = <b>${total} ₼</b>`;
+}
+
+function gotoReserveType(name, typeId){
+  document.querySelectorAll('.nav-btn')[2].click();
+}
+
+function gotoReserveRoom(roomId, typeName, ci, co){
+  document.querySelectorAll('.nav-btn')[2].click();
+  setTimeout(()=>{
+    document.getElementById('r-in').value=ci;
+    document.getElementById('r-out').value=co;
+    loadRoomSelect().then(()=>{
+      document.getElementById('r-room').value=roomId;
+      calcPrice();
+    });
+  },100);
+}
+
+async function submitReserve(){
+  const alert_el = document.getElementById('reserve-alert');
+  alert_el.innerHTML='';
+  const body = {
+    full_name: document.getElementById('r-name').value.trim(),
+    email:     document.getElementById('r-email').value.trim(),
+    phone:     document.getElementById('r-phone').value.trim(),
+    id_number: document.getElementById('r-idnum').value.trim(),
+    room_id:   parseInt(document.getElementById('r-room').value),
+    check_in_date:  document.getElementById('r-in').value,
+    check_out_date: document.getElementById('r-out').value,
+    special_requests: document.getElementById('r-notes').value.trim(),
+  };
+  if(!body.full_name||!body.email||!body.phone||!body.room_id||!body.check_in_date||!body.check_out_date){
+    alert_el.innerHTML='<div class="alert alert-error">Bütün məcburi sahələri doldurun.</div>';
+    return;
+  }
+  try {
+    const res = await apiFetch(`${API}/reservations.php`,{method:'POST',body:JSON.stringify(body)});
+    const code = 'AZH-' + String(res.id).padStart(4,'0');
+    document.getElementById('modal-code').textContent = code;
+    document.getElementById('modal-detail').innerHTML =
+      `${body.full_name}<br>Otaq: ${document.getElementById('r-room').selectedOptions[0]?.text||''}<br>`+
+      `${fmt(body.check_in_date)} → ${fmt(body.check_out_date)}<br>`+
+      `<b style="color:var(--gold)">Cəmi: ${parseFloat(res.total_price).toFixed(2)} ₼</b>`;
+    document.getElementById('modal').classList.add('show');
+    // clear form
+    ['r-name','r-email','r-phone','r-idnum','r-notes'].forEach(id=>document.getElementById(id).value='');
+  } catch(e){
+    alert_el.innerHTML=`<div class="alert alert-error">${e.message}</div>`;
+  }
+}
+
+// ── GİRİŞ/ÇIXIŞ ──────────────────────────────────────────────────────────────
+async function loadGuests(status, btn){
+  if(btn){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const el = document.getElementById('guests-list');
+  el.innerHTML='<div class="loader">Yüklənir...</div>';
+  try {
+    const url = status ? `${API}/guests.php?status=${status}` : `${API}/guests.php`;
+    const rawRows = await apiFetch(url);
+    const rows = safeArray(rawRows);
+    if(!rows.length){el.innerHTML='<div class="loader">Qonaq tapılmadı.</div>';return;}
+    el.innerHTML=`<div class="table-wrap"><table class="tbl">
+      <thead><tr>
+        <th>Qonaq</th><th>Telefon</th><th>Otaq</th><th>Növ</th>
+        <th>Giriş</th><th>Çıxış</th><th>Status</th><th>Əməliyyat</th>
+      </tr></thead>
+      <tbody>${rows.map(r=>`<tr>
+        <td>${r.full_name}</td>
+        <td>${r.phone||'—'}</td>
+        <td>${r.room_number}</td>
+        <td>${r.room_type}</td>
+        <td>${fmt(r.check_in_date)}</td>
+        <td>${fmt(r.check_out_date)}</td>
+        <td>${statusPill(r.status)}</td>
+        <td>${actionBtn(r)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+  } catch(e){
+    el.innerHTML=`<div class="alert alert-error">${e.message}</div>`;
+  }
+}
+
+function actionBtn(r){
+  if(r.status==='confirmed')
+    return `<button class="btn btn-sm btn-primary" onclick="updateStatus(${r.reservation_id},'checked_in')"><i class="ti ti-login"></i> Giriş et</button>`;
+  if(r.status==='checked_in')
+    return `<button class="btn btn-sm btn-gold" onclick="updateStatus(${r.reservation_id},'checked_out')"><i class="ti ti-logout"></i> Çıxış et</button>`;
+  return `<span style="color:var(--text2);font-size:12px">—</span>`;
+}
+
+async function updateStatus(id, status){
+  try {
+    await apiFetch(`${API}/reservations.php?id=${id}`,{
+      method:'PUT',
+      body:JSON.stringify({status, performed_by:'Menecer'})
+    });
+    const activeTab = document.querySelector('.tab.active');
+    const map={'Hamısı':'','Giriş gözləyir':'confirmed','Qalır':'checked_in','Çıxış etdi':'checked_out'};
+    loadGuests(map[activeTab?.textContent?.trim()]||'');
+  } catch(e){ alert(e.message); }
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+async function loadDashboard(){
+  const el = document.getElementById('dashboard-content');
+  try {
+    const d = await apiFetch(`${API}/dashboard.php`);
+    const s = d.stats || {};
+    const monthlyRev = safeArray(d.monthly_revenue);
+    const byType = safeArray(d.by_room_type);
+    const recent = safeArray(d.recent);
+    const maxRev = Math.max(...monthlyRev.map(m=>parseFloat(m.revenue)||0), 1);
+    const months = {
+      '01':'Yan','02':'Fev','03':'Mar','04':'Apr','05':'May','06':'İyn',
+      '07':'İyl','08':'Avq','09':'Sep','10':'Okt','11':'Noy','12':'Dek'
+    };
+
+    el.innerHTML=`
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-icon"><i class="ti ti-bed"></i></div><div class="stat-label">Dolu otaqlar</div><div class="stat-val">${(s.occupied||0)+(s.reserved||0)}</div><div class="stat-sub">Toplam ${s.total_rooms||0} otaqdan</div></div>
+      <div class="stat"><div class="stat-icon"><i class="ti ti-coin"></i></div><div class="stat-label">Bu ayki gəlir</div><div class="stat-val">${parseFloat(s.monthly_revenue||0).toLocaleString('az')} ₼</div><div class="stat-sub">Cari ay</div></div>
+      <div class="stat"><div class="stat-icon"><i class="ti ti-login"></i></div><div class="stat-label">Bugün giriş</div><div class="stat-val">${s.checkins_today||0}</div><div class="stat-sub">Çıxış: ${s.checkouts_today||0}</div></div>
+      <div class="stat"><div class="stat-icon"><i class="ti ti-chart-pie"></i></div><div class="stat-label">Dolulma</div><div class="stat-val">${s.occupancy_rate||0}%</div><div class="stat-sub">${s.available||0} otaq boş</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;margin-bottom:1rem">Aylıq gəlir (₼)</div>
+        ${monthlyRev.map(m=>{
+          const mon=m.month.slice(5,7);
+          const pct=maxRev?Math.round(parseFloat(m.revenue)/maxRev*100):0;
+          return `<div class="bar-row">
+            <span class="bar-label">${months[mon]||mon}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:var(--navy)">${parseFloat(m.revenue).toFixed(0)}</div></div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;margin-bottom:1rem">Otaq növü ilə dolulma</div>
+        ${byType.map(t=>{
+          const pct=t.total?Math.round(t.occupied/t.total*100):0;
+          return `<div class="bar-row">
+            <span class="bar-label">${t.name}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct||5}%;background:var(--gold)">${pct}%</div></div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;margin-bottom:1rem">Son Rezervasiyalar</div>
+      <table class="tbl">
+        <thead><tr><th>Qonaq</th><th>Otaq</th><th>Növ</th><th>Giriş</th><th>Çıxış</th><th>Məbləğ</th><th>Status</th></tr></thead>
+        <tbody>${recent.map(r=>`<tr>
+          <td>${r.full_name}</td>
+          <td>${r.room_number}</td>
+          <td>${r.room_type}</td>
+          <td>${fmt(r.check_in_date)}</td>
+          <td>${fmt(r.check_out_date)}</td>
+          <td><b>${parseFloat(r.total_price).toFixed(0)} ₼</b></td>
+          <td>${statusPill(r.status)}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  } catch(e){
+    el.innerHTML=`<div class="alert alert-error">${e.message}</div>`;
+  }
+}
+
+// Init
+loadRooms();
+</script>
+</body>
+</html>
